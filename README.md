@@ -1,30 +1,34 @@
 # FLO Kazakhstan Product Price Analysis
 
-How do sale prices compare with original prices across FLO Kazakhstan’s catalog? This Python notebook explores prices and discounts in Kazakhstani tenge (KZT) and uses linear regression to predict a product’s listed price.
+## Question
 
-## Files
+How do sale prices compare with original prices across FLO Kazakhstan’s catalog, and how accurately can a linear model estimate the listed price?
 
-| File | Contents |
-| --- | --- |
-| `Bekbatyr_Yerkebulan_HW1(1).ipynb` | Web scraping, cleaning, exploratory analysis, and price modeling |
-| `FLO(products)(1).csv` | 10,000 raw listings with 10 fields, including brand, price, discount, and material |
-| `Flo(products)_cleaned(1).csv` | 6,338 records with 26 fields, including numeric prices, savings, price bands, and encoded categories |
+## Data
 
-## What the analysis shows
+The data was collected from [FLO Kazakhstan](https://flo.com.kz/) using Python requests and BeautifulSoup. Each row is one footwear listing. The [raw CSV](techical%20part.zip/FLO(products).csv) contains 10,000 listings and 10 fields. The [cleaned CSV](techical%20part.zip/Flo(products)_cleaned.csv) contains 6,338 items and 26 fields, including engineered variables. The repository folder named `techical part.zip` is a directory, not a ZIP archive.
 
-The notebook converts prices such as `22 990,00 KZT` to numeric values, checks for duplicates and missing values, and visualizes the relationship between original and current prices. It also examines a modeling pitfall: savings equals original price minus current price. Using savings together with original price would reveal the value the model is trying to predict.
+## Method
 
-## Run the notebook
+The [notebook](techical%20part.zip/Bekbatyr_Yerkebulan_HW1.ipynb) scrapes listings, parses prices in Kazakhstani tenge (KZT), cleans missing values and repeated rows, explores prices and discounts, and fits ordinary least squares linear regression. This model provides an interpretable benchmark for how original price, discount, brand and material relate to the final listed price. The derived savings variable equals original price minus final price, so it must be excluded from prediction to avoid revealing the answer.
 
-1. Download the notebook and both CSVs into the same folder.
-2. Remove the final `(1)` from each CSV filename so the notebook can find `FLO(products).csv` and `Flo(products)_cleaned.csv`. Keep the capitalization shown.
-3. From that folder, install the dependencies and open JupyterLab.
+## Main result
 
-   ```bash
-   python -m pip install jupyterlab pandas numpy requests beautifulsoup4 matplotlib seaborn scikit-learn statsmodels
-   jupyter lab
-   ```
+The report gives a held-out R² of 0.9357 and mean absolute error of 2,224 KZT across 1,268 test items. Original price and discount are closely related to the final listed price, while brand and material add context. This is an estimate of the displayed price, not proof that a discount represents a bargain.
 
-4. Open the notebook. To explore the saved data, start at **EDA** and run the remaining cells in order. To collect fresh listings and rebuild both CSVs, run the notebook from the beginning. The scraping step requires internet access and writes to the same CSV filenames.
+**Key plot:** Figure 1 in the [illustrated report](report.pdf) shows the selling-price distribution. Most items lie between 5,000 and 30,000 KZT. The report gives a median of 13,990 KZT and a mean of 17,421 KZT, reflecting the tail of higher-priced items.
+
+## What I learned
+
+I learned that a derived feature can leak the target value into a model. I also learned to interpret average prediction error in KZT alongside R² and to examine expensive items separately when errors vary with price.
+
+## Files and reproduction
+
+- [Notebook](techical%20part.zip/Bekbatyr_Yerkebulan_HW1.ipynb)
+- [Raw data](techical%20part.zip/FLO(products).csv)
+- [Cleaned data](techical%20part.zip/Flo(products)_cleaned.csv)
+- [Report with charts](report.pdf)
+
+Install JupyterLab, pandas, NumPy, requests, BeautifulSoup4, Matplotlib, seaborn, scikit-learn and statsmodels. Open a terminal **inside the `techical part.zip` directory**, where the notebook and both CSVs already have the filenames it expects. Run `jupyter lab`, then open the notebook. For the saved dataset, start at its EDA section and run the later cells in order. Running from the beginning collects live listings, requires internet access and can produce different catalog counts.
 
 **Author:** Bekbatyr Yerkebulan
